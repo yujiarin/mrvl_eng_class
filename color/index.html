@@ -89,6 +89,22 @@
     width: 100%; max-width: 320px; aspect-ratio: 1; border-radius: 50%;
     box-shadow: 0 0 0 6px #fff, 0 0 0 7px var(--line), 0 12px 30px rgba(0,0,0,.15);
   }
+  /* 對話框：外層是次子像素方框，中間疊圓形放大圖，左側尖角指向手機 */
+  .bubble { position: relative; width: 100%; max-width: 300px; aspect-ratio: 300 / 260; margin: 0 auto; }
+  .bubble .bubble-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border: 3px solid #222; border-radius: 22px; box-sizing: border-box;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  }
+  .bubble .bubble-tail {
+    position: absolute; left: -190px; top: 40%; z-index: 2;
+    width: 0; height: 0;
+    border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 190px solid #222;
+  }
+  .bubble .lens {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 72%; max-width: none; aspect-ratio: 1;
+  }
   .result { margin-top: 1.3rem; text-align: center; }
   .result .name {
     display: inline-flex; align-items: center; gap: .55rem;
@@ -196,7 +212,11 @@
 
       <div class="card mid">
         <h2>放大後的子像素（顯像單元）</h2>
-        <canvas class="lens" id="rgb-canvas" width="320" height="320"></canvas>
+        <div class="bubble">
+          <canvas class="bubble-bg" id="rgb-canvas-mid" width="300" height="260"></canvas>
+          <span class="bubble-tail"></span>
+          <canvas class="lens" id="rgb-canvas" width="320" height="320"></canvas>
+        </div>
         <div class="result">
           <div class="name"><span class="dot" id="rgb-dot"></span><span id="rgb-name"></span></div>
           <div class="vals"><span id="rgb-vals"></span><br><span id="rgb-hex"></span></div>
@@ -513,12 +533,12 @@ function buildVenn(container, kind, picks, apply) {
 }
 
 
-function setupCanvas(cv) {
-  const size = 320, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  cv.width = size * dpr; cv.height = size * dpr;
+function setupCanvas(cv, w = 320, h = w) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = w * dpr; cv.height = h * dpr;
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, size };
+  return { ctx, size: w, w, h };
 }
 
 let pending = {};
@@ -535,31 +555,42 @@ const rgbCh = [
 ];
 const rgbIn = buildControls($('rgb-controls'), rgbCh, 255, () => schedule(renderRGB));
 const rgbCanvas = setupCanvas($('rgb-canvas'));
+const rgbMid = { ...setupCanvas($('rgb-canvas-mid'), 300, 260), cell: 7, round: false };
+rgbCanvas.cell = 22;
+rgbCanvas.round = true;
 
 function setRGB([r, g, b]) {
   [['R', r], ['G', g], ['B', b]].forEach(([k, v]) => { rgbIn[k].range.value = v; rgbIn[k].num.value = v; });
   renderRGB();
 }
 
-function drawSubpixels(r, g, b) {
-  const { ctx, size } = rgbCanvas, c = size / 2;
+function drawSubpixels(target, r, g, b) {
+  const { ctx, w, h, cell, round } = target;
   ctx.save();
-  ctx.clearRect(0, 0, size, size);
-  ctx.beginPath(); ctx.arc(c, c, c, 0, Math.PI * 2); ctx.clip();
-  ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, size, size);
-  const cell = 22, bw = cell * 0.24, bh = cell * 0.78;
+  ctx.clearRect(0, 0, w, h);
+  if (round) { ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2); ctx.clip(); }
+  ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, w, h);
+  const bw = cell / 3, bh = cell;
   const vals = [r / 255, g / 255, b / 255];
   const base = ['#2a0d0d', '#0d2a12', '#0d1430'];
   const lit = ['255,45,45', '45,230,70', '50,110,255'];
-  for (let y = -cell / 2; y < size; y += cell) {
-    for (let x = -cell / 2; x < size; x += cell) {
+  // 第一遍：先畫所有沒亮的底色
+  for (let y = -cell / 2; y < h; y += cell) {
+    for (let x = -cell / 2; x < w; x += cell) {
       for (let i = 0; i < 3; i++) {
-        const bx = x + cell * 0.08 + i * cell * 0.3, by = y + (cell - bh) / 2;
         ctx.fillStyle = base[i];
-        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillRect(x + i * bw - 0.3, y - 0.3, bw + 0.6, bh + 0.6);
+      }
+    }
+  }
+  // 第二遍：亮的部分蓋在底色上，避免底色切到相鄰的亮色
+  for (let y = -cell / 2; y < h; y += cell) {
+    for (let x = -cell / 2; x < w; x += cell) {
+      for (let i = 0; i < 3; i++) {
+        const bx = x + i * bw, by = y;
         if (vals[i] > 0) {
           ctx.fillStyle = `rgba(${lit[i]},${0.15 + 0.85 * vals[i]})`;
-          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillRect(bx - 0.3, by - 0.3, bw + 0.6, bh + 0.6);
         }
       }
     }
@@ -576,7 +607,8 @@ function renderRGB() {
   $('rgb-name').textContent = name;
   $('rgb-vals').innerHTML = `<span>R = ${r}</span><span>G = ${g}</span><span>B = ${b}</span>`;
   $('rgb-hex').textContent = `HEX = ${h}`;
-  drawSubpixels(r, g, b);
+  drawSubpixels(rgbCanvas, r, g, b);
+  drawSubpixels(rgbMid, r, g, b);
 }
 
 buildVenn($('rgb-presets'), 'add', [
