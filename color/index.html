@@ -1,38 +1,535 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colors | English Class</title>
+<title>色彩學習：RGB 與 CMY</title>
 <style>
-  body { font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; margin: 0; background: #fafafa; color: #222; }
-  header { text-align: center; padding: 2rem 1rem 1rem; }
-  h1 { margin: 0 0 .5rem; font-size: 2.2rem; }
-  p.sub { margin: 0; color: #666; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; max-width: 900px; margin: 1.5rem auto; padding: 0 1rem 2rem; }
-  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; text-align: center; }
-  .swatch { height: 90px; }
-  .word { font-size: 1.3rem; font-weight: 600; padding: .6rem 0 .1rem; }
-  .zh { color: #777; padding-bottom: .7rem; }
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --ink: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 24px rgba(0,0,0,.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  header { text-align: center; padding: 2.2rem 1rem 1rem; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 3.5vw, 2.3rem); letter-spacing: .02em; }
+  .sub { margin: .6rem 0 0; color: var(--muted); font-size: .95rem; }
+
+  .tabs {
+    display: flex; justify-content: center; gap: .4rem;
+    margin: 1.2rem auto 0; padding: .35rem; width: max-content;
+    background: #e9ebef; border-radius: 999px;
+  }
+  .tab {
+    border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-weight: 600; font-size: .98rem;
+    padding: .6rem 1.4rem; border-radius: 999px; cursor: pointer;
+    transition: background .2s, color .2s, box-shadow .2s;
+  }
+  .tab[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 1.4rem 1rem 3rem; }
+  .panel[hidden] { display: none; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.5fr) minmax(260px, 1.15fr);
+    gap: 1.2rem; align-items: stretch;
+  }
+  .card {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 1.4rem 1.3rem; display: flex; flex-direction: column; align-items: center;
+  }
+  .card h2 { margin: 0 0 1.1rem; font-size: 1.05rem; font-weight: 700; letter-spacing: .03em; }
+  .note { margin: 1rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.6; text-align: center; }
+
+  /* 手機 */
+  .phone {
+    width: 170px; aspect-ratio: 9 / 18.5; background: #111; border-radius: 30px;
+    padding: 9px; box-shadow: 0 10px 30px rgba(0,0,0,.18), inset 0 0 0 2px #333;
+    position: relative;
+  }
+  .phone .screen {
+    width: 100%; height: 100%; border-radius: 22px; position: relative;
+    transition: background-color .15s;
+  }
+  .phone .notch {
+    position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+    width: 56px; height: 14px; background: #111; border-radius: 0 0 10px 10px; z-index: 1;
+  }
+  .pill {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(255,255,255,.85); color: #333; font-size: .8rem; font-weight: 600;
+    padding: .2rem .7rem; border-radius: 999px; white-space: nowrap;
+  }
+
+  /* 白紙 */
+  .paper {
+    width: 180px; aspect-ratio: 3 / 4; background: #fff; border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 10px 26px rgba(0,0,0,.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+    border: 1px solid #eee;
+  }
+  .paper .print { width: 120px; height: 120px; border-radius: 50%; transition: background-color .15s; }
+  .paper .label { font-size: .8rem; color: #555; font-weight: 600; }
+
+  /* 放大鏡 */
+  .lens {
+    width: 100%; max-width: 320px; aspect-ratio: 1; border-radius: 50%;
+    box-shadow: 0 0 0 6px #fff, 0 0 0 7px var(--line), 0 12px 30px rgba(0,0,0,.15);
+  }
+  .result { margin-top: 1.3rem; text-align: center; }
+  .result .name {
+    display: inline-flex; align-items: center; gap: .55rem;
+    font-size: 1.35rem; font-weight: 700; padding: .45rem 1.1rem;
+    border: 1.5px solid var(--line); border-radius: 12px;
+  }
+  .result .dot { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(0,0,0,.12); }
+  .vals { margin-top: .8rem; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92rem; color: #444; line-height: 1.8; }
+  .vals span { margin: 0 .6rem; }
+
+  /* 滑桿 */
+  .controls { width: 100%; }
+  .row { display: grid; grid-template-columns: 26px 1fr 66px; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+  .row .ch { font-weight: 800; font-size: 1.1rem; text-align: center; }
+  .row input[type=number] {
+    width: 100%; font: inherit; font-size: .95rem; padding: .4rem .45rem; text-align: center;
+    border: 1.5px solid var(--line); border-radius: 10px; background: #fafafa; color: var(--ink);
+  }
+  .row input[type=number]:focus { outline: none; border-color: #9ca3af; background: #fff; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 999px;
+    background: #ddd; outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--thumb, #333); box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--thumb, #333); box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  }
+  .scale { display: grid; grid-template-columns: 26px 1fr 66px; gap: .75rem; font-size: .75rem; color: var(--muted); margin-top: -.4rem; width: 100%; }
+  .scale div { display: flex; justify-content: space-between; }
+
+  .presets-title { align-self: flex-start; margin: 1.4rem 0 .7rem; font-size: .9rem; font-weight: 700; color: #444; }
+  .presets { display: flex; flex-wrap: wrap; gap: .5rem; align-self: flex-start; }
+  .chip {
+    border: 1px solid rgba(0,0,0,.1); font: inherit; font-size: .85rem; font-weight: 600;
+    padding: .45rem .8rem; border-radius: 10px; cursor: pointer;
+    transition: transform .1s, box-shadow .15s;
+  }
+  .chip:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,.15); }
+  .chip:active { transform: translateY(0); }
+
+  /* 原理卡 */
+  .explain {
+    margin-top: 1.2rem; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 1.6rem 1.8rem; display: grid; grid-template-columns: 240px 1fr; gap: 2rem; align-items: center;
+  }
+  .venn { position: relative; width: 220px; height: 200px; border-radius: 16px; overflow: hidden; isolation: isolate; }
+  .venn i { position: absolute; width: 110px; height: 110px; border-radius: 50%; }
+  .venn i:nth-child(1) { left: 30px; top: 22px; }
+  .venn i:nth-child(2) { left: 80px; top: 22px; }
+  .venn i:nth-child(3) { left: 55px; top: 66px; }
+  .venn.add { background: #000; }
+  .venn.add i { mix-blend-mode: screen; }
+  .venn.sub { background: #fff; border: 1px solid var(--line); }
+  .venn.sub i { mix-blend-mode: multiply; }
+  .explain h3 { margin: 0 0 .6rem; font-size: 1.1rem; }
+  .explain p { margin: 0 0 .8rem; color: #444; line-height: 1.7; }
+  .eq { display: flex; flex-wrap: wrap; gap: .5rem .9rem; }
+  .eq span { display: inline-flex; align-items: center; gap: .35rem; font-size: .92rem; background: #f5f6f8; padding: .3rem .65rem; border-radius: 8px; }
+  .eq b { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); }
+
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding-bottom: 2rem; }
+
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .grid .mid { grid-column: 1 / -1; order: -1; }
+  }
+  @media (max-width: 620px) {
+    .grid { grid-template-columns: 1fr; }
+    .explain { grid-template-columns: 1fr; justify-items: center; padding: 1.4rem 1.2rem; }
+    .tab { padding: .55rem 1rem; }
+    .grid > .card:first-child { order: 2; }
+  }
 </style>
 </head>
 <body>
+
 <header>
-  <h1>Colors</h1>
-  <p class="sub">顏色</p>
+  <h1>色彩學習：RGB 與 CMY</h1>
+  <p class="sub">拖動右邊的滑桿，看看顏色是怎麼混合出來的</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-rgb" aria-controls="panel-rgb" aria-selected="true">RGB 光的混色</button>
+    <button class="tab" role="tab" id="tab-cmy" aria-controls="panel-cmy" aria-selected="false">CMY 墨水混色</button>
+  </div>
 </header>
-<main class="grid">
-  <div class="card"><div class="swatch" style="background:#e53935"></div><div class="word">red</div><div class="zh">紅色</div></div>
-  <div class="card"><div class="swatch" style="background:#fb8c00"></div><div class="word">orange</div><div class="zh">橘色</div></div>
-  <div class="card"><div class="swatch" style="background:#fdd835"></div><div class="word">yellow</div><div class="zh">黃色</div></div>
-  <div class="card"><div class="swatch" style="background:#43a047"></div><div class="word">green</div><div class="zh">綠色</div></div>
-  <div class="card"><div class="swatch" style="background:#1e88e5"></div><div class="word">blue</div><div class="zh">藍色</div></div>
-  <div class="card"><div class="swatch" style="background:#8e24aa"></div><div class="word">purple</div><div class="zh">紫色</div></div>
-  <div class="card"><div class="swatch" style="background:#f06292"></div><div class="word">pink</div><div class="zh">粉紅色</div></div>
-  <div class="card"><div class="swatch" style="background:#6d4c41"></div><div class="word">brown</div><div class="zh">咖啡色</div></div>
-  <div class="card"><div class="swatch" style="background:#212121"></div><div class="word">black</div><div class="zh">黑色</div></div>
-  <div class="card"><div class="swatch" style="background:#ffffff;border-bottom:1px solid #eee"></div><div class="word">white</div><div class="zh">白色</div></div>
-  <div class="card"><div class="swatch" style="background:#9e9e9e"></div><div class="word">gray</div><div class="zh">灰色</div></div>
+
+<main>
+  <!-- ========== RGB ========== -->
+  <section class="panel" id="panel-rgb" role="tabpanel" aria-labelledby="tab-rgb">
+    <div class="grid">
+      <div class="card">
+        <h2>手機螢幕上看到的顏色</h2>
+        <div class="phone"><div class="notch"></div><div class="screen" id="rgb-screen"><span class="pill" id="rgb-pill"></span></div></div>
+        <p class="note">螢幕的每個像素都由紅、綠、藍三個小燈組成，距離夠遠時，眼睛會把它們混成一個顏色。</p>
+      </div>
+
+      <div class="card mid">
+        <h2>放大後的子像素（顯像單元）</h2>
+        <canvas class="lens" id="rgb-canvas" width="320" height="320"></canvas>
+        <div class="result">
+          <div class="name"><span class="dot" id="rgb-dot"></span><span id="rgb-name"></span></div>
+          <div class="vals"><span id="rgb-vals"></span><br><span id="rgb-hex"></span></div>
+        </div>
+        <p class="note">數值越高，那個顏色的小燈越亮；三個都全亮就變成白色。</p>
+      </div>
+
+      <div class="card">
+        <h2>調整紅、綠、藍</h2>
+        <div class="controls" id="rgb-controls"></div>
+        <div class="scale"><span></span><div><span>0（不亮）</span><span>255（最亮）</span></div><span></span></div>
+        <div class="presets-title">常見顏色（點一下套用）</div>
+        <div class="presets" id="rgb-presets"></div>
+      </div>
+    </div>
+
+    <div class="explain">
+      <div class="venn add">
+        <i style="background:#f00"></i><i style="background:#0f0"></i><i style="background:#00f"></i>
+      </div>
+      <div>
+        <h3>加法混色：光越加越亮</h3>
+        <p>手機、電視、電腦螢幕會<strong>發光</strong>。把紅、綠、藍三種光疊在一起，加進去的光越多，顏色就越亮。</p>
+        <div class="eq">
+          <span><b style="background:#f00"></b>紅 + <b style="background:#0f0"></b>綠 = <b style="background:#ff0"></b>黃</span>
+          <span><b style="background:#0f0"></b>綠 + <b style="background:#00f"></b>藍 = <b style="background:#0ff"></b>青</span>
+          <span><b style="background:#f00"></b>紅 + <b style="background:#00f"></b>藍 = <b style="background:#f0f"></b>洋紅</span>
+          <span>三色全亮 = <b style="background:#fff"></b>白</span>
+          <span>全部不亮 = <b style="background:#000"></b>黑</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CMY ========== -->
+  <section class="panel" id="panel-cmy" role="tabpanel" aria-labelledby="tab-cmy" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>白紙上印出的顏色</h2>
+        <div class="paper"><div class="print" id="cmy-print"></div><div class="label" id="cmy-label"></div></div>
+        <p class="note">白紙會反射所有的光，墨水會吸收一部分的光，剩下的光反射到眼睛，就是我們看到的顏色。</p>
+      </div>
+
+      <div class="card mid">
+        <h2>放大後的墨點（網點）</h2>
+        <canvas class="lens" id="cmy-canvas" width="320" height="320"></canvas>
+        <div class="result">
+          <div class="name"><span class="dot" id="cmy-dot"></span><span id="cmy-name"></span></div>
+          <div class="vals"><span id="cmy-vals"></span><br><span id="cmy-hex"></span></div>
+        </div>
+        <p class="note">墨點疊得越多，吸收的光越多，顏色越暗；三色全滿理論上是黑色。</p>
+      </div>
+
+      <div class="card">
+        <h2>調整青、洋紅、黃的墨量</h2>
+        <div class="controls" id="cmy-controls"></div>
+        <div class="scale"><span></span><div><span>0%（沒墨）</span><span>100%（全滿）</span></div><span></span></div>
+        <div class="presets-title">常見組合（點一下套用）</div>
+        <div class="presets" id="cmy-presets"></div>
+      </div>
+    </div>
+
+    <div class="explain">
+      <div class="venn sub">
+        <i style="background:#0ff"></i><i style="background:#f0f"></i><i style="background:#ff0"></i>
+      </div>
+      <div>
+        <h3>減法混色：墨水越加越暗</h3>
+        <p>印表機、顏料不會發光，而是<strong>吸收</strong>光。青、洋紅、黃三種墨水疊得越多，被吸走的光越多，顏色就越暗。</p>
+        <div class="eq">
+          <span><b style="background:#0ff"></b>青 + <b style="background:#f0f"></b>洋紅 = <b style="background:#00f"></b>藍</span>
+          <span><b style="background:#f0f"></b>洋紅 + <b style="background:#ff0"></b>黃 = <b style="background:#f00"></b>紅</span>
+          <span><b style="background:#0ff"></b>青 + <b style="background:#ff0"></b>黃 = <b style="background:#0f0"></b>綠</span>
+          <span>三色全滿 = <b style="background:#000"></b>黑</span>
+          <span>沒有墨水 = <b style="background:#fff"></b>白紙</span>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>mrvl_eng_class · Color</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const hex = (r, g, b) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+
+/* ---------- 顏色名稱 ---------- */
+function colorName(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  const l = (max + min) / 2;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (max < 0.1) return '黑色';
+  if (s < 0.15 || d < 0.1) {
+    if (l > 0.93) return '白色';
+    if (l < 0.18) return '黑色';
+    return l > 0.65 ? '淺灰色' : l < 0.35 ? '深灰色' : '灰色';
+  }
+  let h;
+  if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+
+  let n;
+  if (h < 15 || h >= 345) n = '紅';
+  else if (h < 40) n = l < 0.35 ? '咖啡' : '橘';
+  else if (h < 68) n = '黃';
+  else if (h < 90) n = '黃綠';
+  else if (h < 155) n = '綠';
+  else if (h < 195) n = '青';
+  else if (h < 255) n = '藍';
+  else if (h < 290) n = '紫';
+  else if (h < 330) n = '洋紅';
+  else n = '粉紅';
+
+  let p = '';
+  if (n !== '咖啡') {
+    if (l < 0.3) p = '深';
+    else if (l > 0.78) p = '淺';
+  }
+  return p + n + '色';
+}
+
+/* ---------- 滑桿產生器 ---------- */
+function buildControls(container, channels, max, onChange) {
+  const inputs = {};
+  channels.forEach(ch => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      `<label class="ch" style="color:${ch.color}" for="${ch.id}-range">${ch.key}</label>` +
+      `<input type="range" id="${ch.id}-range" min="0" max="${max}" step="1" style="--thumb:${ch.color}" aria-label="${ch.label}">` +
+      `<input type="number" id="${ch.id}-num" min="0" max="${max}" step="1" aria-label="${ch.label} 數值">`;
+    container.appendChild(row);
+    const range = row.querySelector('input[type=range]');
+    const num = row.querySelector('input[type=number]');
+    range.addEventListener('input', () => { num.value = range.value; onChange(); });
+    num.addEventListener('input', () => {
+      if (num.value === '') return;
+      range.value = clamp(Math.round(+num.value || 0), 0, max);
+      onChange();
+    });
+    num.addEventListener('change', () => { num.value = range.value; });
+    inputs[ch.key] = { range, num };
+  });
+  return inputs;
+}
+
+function buildPresets(container, presets, apply) {
+  presets.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = p.label;
+    b.style.background = p.bg;
+    b.style.color = p.fg;
+    b.addEventListener('click', () => apply(p.v));
+    container.appendChild(b);
+  });
+}
+
+function setupCanvas(cv) {
+  const size = 320, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = size * dpr; cv.height = size * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, size };
+}
+
+let pending = {};
+function schedule(fn) {
+  if (pending[fn.name]) return;
+  pending[fn.name] = requestAnimationFrame(() => { pending[fn.name] = null; fn(); });
+}
+
+/* ======================= RGB ======================= */
+const rgbCh = [
+  { key: 'R', id: 'r', label: '紅', color: '#e53935' },
+  { key: 'G', id: 'g', label: '綠', color: '#43a047' },
+  { key: 'B', id: 'b', label: '藍', color: '#1e63e5' },
+];
+const rgbIn = buildControls($('rgb-controls'), rgbCh, 255, () => schedule(renderRGB));
+const rgbCanvas = setupCanvas($('rgb-canvas'));
+
+function setRGB([r, g, b]) {
+  [['R', r], ['G', g], ['B', b]].forEach(([k, v]) => { rgbIn[k].range.value = v; rgbIn[k].num.value = v; });
+  renderRGB();
+}
+
+function drawSubpixels(r, g, b) {
+  const { ctx, size } = rgbCanvas, c = size / 2;
+  ctx.save();
+  ctx.clearRect(0, 0, size, size);
+  ctx.beginPath(); ctx.arc(c, c, c, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, size, size);
+  const cell = 22, bw = cell * 0.24, bh = cell * 0.78;
+  const vals = [r / 255, g / 255, b / 255];
+  const base = ['#2a0d0d', '#0d2a12', '#0d1430'];
+  const lit = ['255,45,45', '45,230,70', '50,110,255'];
+  for (let y = -cell / 2; y < size; y += cell) {
+    for (let x = -cell / 2; x < size; x += cell) {
+      for (let i = 0; i < 3; i++) {
+        const bx = x + cell * 0.08 + i * cell * 0.3, by = y + (cell - bh) / 2;
+        ctx.fillStyle = base[i];
+        ctx.fillRect(bx, by, bw, bh);
+        if (vals[i] > 0) {
+          ctx.fillStyle = `rgba(${lit[i]},${0.15 + 0.85 * vals[i]})`;
+          ctx.fillRect(bx, by, bw, bh);
+        }
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function renderRGB() {
+  const r = +rgbIn.R.range.value, g = +rgbIn.G.range.value, b = +rgbIn.B.range.value;
+  const col = `rgb(${r},${g},${b})`, h = hex(r, g, b), name = colorName(r, g, b);
+  $('rgb-screen').style.backgroundColor = col;
+  $('rgb-pill').textContent = name;
+  $('rgb-dot').style.background = col;
+  $('rgb-name').textContent = name;
+  $('rgb-vals').innerHTML = `<span>R = ${r}</span><span>G = ${g}</span><span>B = ${b}</span>`;
+  $('rgb-hex').textContent = `HEX = ${h}`;
+  rgbIn.R.range.style.background = `linear-gradient(90deg, rgb(0,${g},${b}), rgb(255,${g},${b}))`;
+  rgbIn.G.range.style.background = `linear-gradient(90deg, rgb(${r},0,${b}), rgb(${r},255,${b}))`;
+  rgbIn.B.range.style.background = `linear-gradient(90deg, rgb(${r},${g},0), rgb(${r},${g},255))`;
+  drawSubpixels(r, g, b);
+}
+
+buildPresets($('rgb-presets'), [
+  { label: '黑', v: [0, 0, 0], bg: '#000', fg: '#fff' },
+  { label: '紅', v: [255, 0, 0], bg: '#f00', fg: '#fff' },
+  { label: '綠', v: [0, 255, 0], bg: '#0f0', fg: '#000' },
+  { label: '藍', v: [0, 0, 255], bg: '#00f', fg: '#fff' },
+  { label: '黃', v: [255, 255, 0], bg: '#ff0', fg: '#000' },
+  { label: '青', v: [0, 255, 255], bg: '#0ff', fg: '#000' },
+  { label: '洋紅', v: [255, 0, 255], bg: '#f0f', fg: '#fff' },
+  { label: '灰', v: [128, 128, 128], bg: '#808080', fg: '#fff' },
+  { label: '白', v: [255, 255, 255], bg: '#fff', fg: '#000' },
+], setRGB);
+
+/* ======================= CMY ======================= */
+const cmyCh = [
+  { key: 'C', id: 'c', label: '青', color: '#00a6c8' },
+  { key: 'M', id: 'm', label: '洋紅', color: '#d81b8c' },
+  { key: 'Y', id: 'y', label: '黃', color: '#d4b000' },
+];
+const cmyIn = buildControls($('cmy-controls'), cmyCh, 100, () => schedule(renderCMY));
+const cmyCanvas = setupCanvas($('cmy-canvas'));
+
+function setCMY([c, m, y]) {
+  [['C', c], ['M', m], ['Y', y]].forEach(([k, v]) => { cmyIn[k].range.value = v; cmyIn[k].num.value = v; });
+  renderCMY();
+}
+
+function drawHalftone(c, m, y) {
+  const { ctx, size } = cmyCanvas, cc = size / 2;
+  ctx.save();
+  ctx.clearRect(0, 0, size, size);
+  ctx.beginPath(); ctx.arc(cc, cc, cc, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+  ctx.globalCompositeOperation = 'multiply';
+  const spacing = 15;
+  const inks = [
+    { v: c, color: '#00ffff', angle: 15 },
+    { v: m, color: '#ff00ff', angle: 75 },
+    { v: y, color: '#ffff00', angle: 0 },
+  ];
+  const n = Math.ceil(size * 0.75 / spacing);
+  inks.forEach(ink => {
+    if (ink.v <= 0) return;
+    const rad = spacing * 0.72 * Math.sqrt(ink.v);
+    const a = ink.angle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    ctx.fillStyle = ink.color;
+    ctx.beginPath();
+    for (let i = -n; i <= n; i++) {
+      for (let j = -n; j <= n; j++) {
+        const x = cc + (i * ca - j * sa) * spacing;
+        const yy = cc + (i * sa + j * ca) * spacing;
+        if ((x - cc) ** 2 + (yy - cc) ** 2 > (cc + rad) ** 2) continue;
+        ctx.moveTo(x + rad, yy);
+        ctx.arc(x, yy, rad, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+function renderCMY() {
+  const c = +cmyIn.C.range.value, m = +cmyIn.M.range.value, y = +cmyIn.Y.range.value;
+  const r = 255 * (1 - c / 100), g = 255 * (1 - m / 100), b = 255 * (1 - y / 100);
+  const col = `rgb(${r},${g},${b})`, h = hex(r, g, b);
+  const name = (c + m + y === 0) ? '白紙（沒有墨水）' : colorName(r, g, b);
+  $('cmy-print').style.backgroundColor = col;
+  $('cmy-print').style.boxShadow = (c + m + y === 0) ? 'inset 0 0 0 1.5px #ddd' : 'none';
+  $('cmy-label').textContent = name;
+  $('cmy-dot').style.background = col;
+  $('cmy-name').textContent = name;
+  $('cmy-vals').innerHTML = `<span>C = ${c}%</span><span>M = ${m}%</span><span>Y = ${y}%</span>`;
+  $('cmy-hex').textContent = `HEX = ${h}`;
+  const rgbOf = (cc, mm, yy) => `rgb(${255 * (1 - cc / 100)},${255 * (1 - mm / 100)},${255 * (1 - yy / 100)})`;
+  cmyIn.C.range.style.background = `linear-gradient(90deg, ${rgbOf(0, m, y)}, ${rgbOf(100, m, y)})`;
+  cmyIn.M.range.style.background = `linear-gradient(90deg, ${rgbOf(c, 0, y)}, ${rgbOf(c, 100, y)})`;
+  cmyIn.Y.range.style.background = `linear-gradient(90deg, ${rgbOf(c, m, 0)}, ${rgbOf(c, m, 100)})`;
+  drawHalftone(c / 100, m / 100, y / 100);
+}
+
+buildPresets($('cmy-presets'), [
+  { label: '白紙', v: [0, 0, 0], bg: '#fff', fg: '#000' },
+  { label: '青', v: [100, 0, 0], bg: '#0ff', fg: '#000' },
+  { label: '洋紅', v: [0, 100, 0], bg: '#f0f', fg: '#fff' },
+  { label: '黃', v: [0, 0, 100], bg: '#ff0', fg: '#000' },
+  { label: '紅', v: [0, 100, 100], bg: '#f00', fg: '#fff' },
+  { label: '綠', v: [100, 0, 100], bg: '#0f0', fg: '#000' },
+  { label: '藍', v: [100, 100, 0], bg: '#00f', fg: '#fff' },
+  { label: '灰', v: [50, 50, 50], bg: '#808080', fg: '#fff' },
+  { label: '黑（三色全滿）', v: [100, 100, 100], bg: '#000', fg: '#fff' },
+], setCMY);
+
+/* ---------- 分頁 ---------- */
+const tabs = { rgb: $('tab-rgb'), cmy: $('tab-cmy') };
+function show(which) {
+  Object.entries(tabs).forEach(([k, t]) => {
+    const on = k === which;
+    t.setAttribute('aria-selected', on);
+    $('panel-' + k).hidden = !on;
+  });
+  history.replaceState(null, '', '#' + which);
+}
+tabs.rgb.addEventListener('click', () => show('rgb'));
+tabs.cmy.addEventListener('click', () => show('cmy'));
+
+setRGB([255, 255, 0]);
+setCMY([55, 100, 31]);
+show(location.hash === '#cmy' ? 'cmy' : 'rgb');
+</script>
 </body>
 </html>
