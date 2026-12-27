@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>色彩學習：RGB 與 CMY</title>
+<title>Color Learning: RGB and CMY</title>
 <style>
   :root {
     --bg: #f4f5f7;
@@ -17,7 +17,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, sans-serif;
     background: var(--bg);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -54,7 +54,7 @@
   .card h2 { margin: 0 0 1.1rem; font-size: 1.05rem; font-weight: 700; letter-spacing: .03em; }
   .note { margin: 1rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.6; text-align: center; }
 
-  /* 手機 */
+  /* Phone */
   .phone {
     width: 170px; aspect-ratio: 9 / 18.5; background: #111; border-radius: 30px;
     padding: 9px; box-shadow: 0 10px 30px rgba(0,0,0,.18), inset 0 0 0 2px #333;
@@ -74,7 +74,7 @@
     padding: .2rem .7rem; border-radius: 999px; white-space: nowrap;
   }
 
-  /* 白紙 */
+  /* Paper */
   .paper {
     width: 180px; aspect-ratio: 3 / 4; background: #fff; border-radius: 4px;
     box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 10px 26px rgba(0,0,0,.12);
@@ -84,12 +84,12 @@
   .paper .print { width: 120px; height: 120px; border-radius: 50%; transition: background-color .15s; }
   .paper .label { font-size: .8rem; color: #555; font-weight: 600; }
 
-  /* 放大鏡 */
+  /* Magnifier */
   .lens {
     width: 100%; max-width: 320px; aspect-ratio: 1; border-radius: 50%;
-    box-shadow: 0 0 0 6px #fff, 0 0 0 7px var(--line), 0 12px 30px rgba(0,0,0,.15);
+    box-shadow: 0 0 0 7px #cfd3da, 0 0 0 10px #5a606b, 0 12px 26px rgba(0,0,0,.25);
   }
-  /* 對話框：外層是次子像素方框，中間疊圓形放大圖，左側尖角指向手機 */
+  /* Speech bubble: outer square with subpixel frame, circular magnified view in the middle, pointer on the left toward the phone */
   .bubble { position: relative; width: 100%; max-width: 300px; aspect-ratio: 300 / 260; margin: 0 auto; }
   .bubble .bubble-bg {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -101,10 +101,39 @@
     width: 0; height: 0;
     border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 190px solid #222;
   }
+  .bubble .handle {
+    position: absolute; left: calc(75% - 8px); top: calc(79% - 2px);
+    width: 16px; height: 100px; border-radius: 8px;
+    background: linear-gradient(90deg, #7a808b, #3a3f48);
+    transform: rotate(-45deg); transform-origin: top center;
+    box-shadow: 0 4px 10px rgba(0,0,0,.25);
+  }
   .bubble .lens {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: 72%; max-width: none; aspect-ratio: 1;
   }
+  /* Multiple palettes */
+  .pk-item { position: relative; width: 100%; margin-bottom: .5rem; padding: 10px; background: #f3f6fb; border: 2px solid #9aa9c7; border-radius: 12px; }
+  .pk-row { display: flex; align-items: center; gap: .5rem; }
+  .pk-host { flex: 1; min-width: 0; }
+  .pk-plus, .pk-minus {
+    border: 1.5px solid #9ca3af; background: #fff; color: #333;
+    font: inherit; font-weight: 700; cursor: pointer; border-radius: 50%; padding: 0;
+  }
+  .pk-plus { width: 32px; height: 32px; flex: 0 0 32px; font-size: 1.15rem; line-height: 1; }
+  .pk-spacer { flex: 0 0 32px; }
+  .pk-sl { margin-top: .3rem; display: flex; align-items: center; gap: .5rem; }
+  .pk-dot { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
+  .pk-srows { flex: 1; min-width: 0; }
+  .pk-srow { display: flex; align-items: center; gap: .4rem; font-size: .8rem; margin-bottom: .2rem; }
+  .pk-srow span { width: 14px; font-weight: 700; text-align: center; }
+  .pk-srow input[type=range] { flex: 1; height: 8px; }
+  .pk-plus:disabled { opacity: .3; cursor: default; }
+  .pk-minus { position: absolute; top: -8px; right: -4px; z-index: 3; width: 24px; height: 24px; font-size: .95rem; line-height: 1; }
+  .pk-name { text-align: center; font-size: .85rem; color: var(--muted); min-height: 1.2em; margin-top: .2rem; }
+  .pk-result { margin-top: .6rem; width: 100%; text-align: center; font-size: .92rem; }
+  .pk-sum { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
+  .pk-sum .sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
   .result { margin-top: 1.3rem; text-align: center; }
   .result .name {
     display: inline-flex; align-items: center; gap: .55rem;
@@ -115,7 +144,7 @@
   .vals { margin-top: .8rem; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92rem; color: #444; line-height: 1.8; }
   .vals span { margin: 0 .6rem; }
 
-  /* 滑桿 */
+  /* Sliders */
   .controls { width: 100%; }
   .row { display: grid; grid-template-columns: 26px 1fr 66px; align-items: center; gap: .75rem; margin-bottom: 1rem; }
   .row .ch { font-weight: 800; font-size: 1.1rem; text-align: center; }
@@ -142,7 +171,7 @@
 
   .presets-title { align-self: flex-start; margin: 1.4rem 0 .7rem; font-size: .9rem; font-weight: 700; color: #444; }
   .presets { width: 100%; }
-  .venn-pick { position: relative; width: 100%; max-width: 280px; margin: 0 auto; cursor: pointer; user-select: none; }
+  .venn-pick { position: relative; width: 100%; max-width: 220px; margin: 0 auto; cursor: pointer; user-select: none; }
   .venn-pick svg { width: 100%; height: auto; display: block; }
   .vtip {
     position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
@@ -155,7 +184,7 @@
   .vtip.on { opacity: 1; }
   .vtip i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
 
-  /* 原理卡 */
+  /* Explanation cards */
   .explain {
     margin-top: 1.2rem; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
     padding: 1.6rem 1.8rem; display: grid; grid-template-columns: 240px 1fr; gap: 2rem; align-items: center;
@@ -175,6 +204,12 @@
   .eq span { display: inline-flex; align-items: center; gap: .35rem; font-size: .92rem; background: #f5f6f8; padding: .3rem .65rem; border-radius: 8px; }
   .eq b { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); }
 
+  /* Complementary colors */
+  .swatches { display: flex; gap: .7rem; justify-content: center; }
+  .sw-big { width: 110px; height: 110px; border-radius: 16px; border: 1px solid var(--line); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
+  .comp-label { display: flex; gap: .7rem; justify-content: center; font-size: .8rem; color: var(--muted); margin-top: .4rem; }
+  .comp-label span { width: 110px; text-align: center; }
+
   footer { text-align: center; color: var(--muted); font-size: .8rem; padding-bottom: 2rem; }
 
   @media (max-width: 960px) {
@@ -192,11 +227,11 @@
 <body>
 
 <header>
-  <h1>色彩學習：RGB 與 CMY</h1>
-  <p class="sub">拖動右邊的滑桿，看看顏色是怎麼混合出來的</p>
+  <h1>Color Learning: RGB and CMY</h1>
+  <p class="sub">Drag the sliders on the right to see how colors are mixed</p>
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-rgb" aria-controls="panel-rgb" aria-selected="true">RGB 光的混色</button>
-    <button class="tab" role="tab" id="tab-cmy" aria-controls="panel-cmy" aria-selected="false">CMY 墨水混色</button>
+    <button class="tab" role="tab" id="tab-rgb" aria-controls="panel-rgb" aria-selected="true">RGB: Mixing Light</button>
+    <button class="tab" role="tab" id="tab-cmy" aria-controls="panel-cmy" aria-selected="false">CMY: Mixing Ink</button>
   </div>
 </header>
 
@@ -205,31 +240,51 @@
   <section class="panel" id="panel-rgb" role="tabpanel" aria-labelledby="tab-rgb">
     <div class="grid">
       <div class="card">
-        <h2>手機螢幕上看到的顏色</h2>
+        <h2>Color on a Phone Screen</h2>
         <div class="phone"><div class="notch"></div><div class="screen" id="rgb-screen"><span class="pill" id="rgb-pill"></span></div></div>
-        <p class="note">螢幕的每個像素都由紅、綠、藍三個小燈組成，距離夠遠時，眼睛會把它們混成一個顏色。</p>
+        <p class="note">Every pixel on a screen is made of tiny red, green, and blue lights. From a distance, your eyes blend them into one color.</p>
       </div>
 
       <div class="card mid">
-        <h2>放大後的子像素（顯像單元）</h2>
+        <h2>Magnified Subpixels (Display Cells)</h2>
         <div class="bubble">
           <canvas class="bubble-bg" id="rgb-canvas-mid" width="300" height="260"></canvas>
           <span class="bubble-tail"></span>
+          <span class="handle"></span>
           <canvas class="lens" id="rgb-canvas" width="320" height="320"></canvas>
         </div>
         <div class="result">
           <div class="name"><span class="dot" id="rgb-dot"></span><span id="rgb-name"></span></div>
           <div class="vals"><span id="rgb-vals"></span><br><span id="rgb-hex"></span></div>
         </div>
-        <p class="note">數值越高，那個顏色的小燈越亮；三個都全亮就變成白色。</p>
+        <p class="note">The higher the value, the brighter that color's light. When all three are at full brightness, the result is white.</p>
       </div>
 
       <div class="card">
-        <h2>調整紅、綠、藍</h2>
+        <h2>Adjust Red, Green, and Blue</h2>
         <div class="controls" id="rgb-controls"></div>
-        <div class="scale"><span></span><div><span>0（不亮）</span><span>255（最亮）</span></div><span></span></div>
-        <div class="presets-title">常見顏色（點一下套用）</div>
+        <div class="scale"><span></span><div><span>0 (off)</span><span>255 (brightest)</span></div><span></span></div>
+        <div class="presets-title">Common colors (click to apply)</div>
         <div class="presets" id="rgb-presets"></div>
+        <div class="pk-result" id="rgb-result"></div>
+      </div>
+    </div>
+
+    <div class="explain">
+      <div>
+        <div class="swatches">
+          <div class="sw-big" id="rgb-cur"></div>
+          <div class="sw-big" id="rgb-comp"></div>
+        </div>
+        <div class="comp-label"><span>Current result</span><span>Complement</span></div>
+      </div>
+      <div>
+        <h3>Complement: <span id="rgb-comp-name"></span></h3>
+        <p>To get the complement, subtract each of R, G, and B from 255. When you <strong>add</strong> a color and its complement as light, you get white.</p>
+        <div class="eq">
+          <span id="rgb-comp-vals"></span>
+          <span id="rgb-comp-hex"></span>
+        </div>
       </div>
     </div>
 
@@ -238,44 +293,69 @@
         <i style="background:#f00"></i><i style="background:#0f0"></i><i style="background:#00f"></i>
       </div>
       <div>
-        <h3>加法混色：光越加越亮</h3>
-        <p>手機、電視、電腦螢幕會<strong>發光</strong>。把紅、綠、藍三種光疊在一起，加進去的光越多，顏色就越亮。</p>
+        <h3>Additive Mixing: More Light Means Brighter</h3>
+        <p>Phones, TVs, and computer monitors <strong>emit</strong> light. When red, green, and blue light overlap, adding more light makes the color brighter.</p>
         <div class="eq">
-          <span><b style="background:#f00"></b>紅 + <b style="background:#0f0"></b>綠 = <b style="background:#ff0"></b>黃</span>
-          <span><b style="background:#0f0"></b>綠 + <b style="background:#00f"></b>藍 = <b style="background:#0ff"></b>青</span>
-          <span><b style="background:#f00"></b>紅 + <b style="background:#00f"></b>藍 = <b style="background:#f0f"></b>洋紅</span>
-          <span>三色全亮 = <b style="background:#fff"></b>白</span>
-          <span>全部不亮 = <b style="background:#000"></b>黑</span>
+          <span><b style="background:#f00"></b>Red + <b style="background:#0f0"></b>Green = <b style="background:#ff0"></b>Yellow</span>
+          <span><b style="background:#0f0"></b>Green + <b style="background:#00f"></b>Blue = <b style="background:#0ff"></b>Cyan</span>
+          <span><b style="background:#f00"></b>Red + <b style="background:#00f"></b>Blue = <b style="background:#f0f"></b>Magenta</span>
+          <span>All three at full = <b style="background:#fff"></b>White</span>
+          <span>All off = <b style="background:#000"></b>Black</span>
         </div>
       </div>
     </div>
+
   </section>
 
   <!-- ========== CMY ========== -->
   <section class="panel" id="panel-cmy" role="tabpanel" aria-labelledby="tab-cmy" hidden>
     <div class="grid">
       <div class="card">
-        <h2>白紙上印出的顏色</h2>
+        <h2>Color Printed on White Paper</h2>
         <div class="paper"><div class="print" id="cmy-print"></div><div class="label" id="cmy-label"></div></div>
-        <p class="note">白紙會反射所有的光，墨水會吸收一部分的光，剩下的光反射到眼睛，就是我們看到的顏色。</p>
+        <p class="note">White paper reflects all light. Ink absorbs part of the light, and the rest bounces back to your eyes. That leftover light is the color you see.</p>
       </div>
 
       <div class="card mid">
-        <h2>放大後的墨點（網點）</h2>
-        <canvas class="lens" id="cmy-canvas" width="320" height="320"></canvas>
+        <h2>Magnified Ink Dots (Halftone)</h2>
+        <div class="bubble">
+          <canvas class="bubble-bg" id="cmy-canvas-mid" width="300" height="260"></canvas>
+          <span class="bubble-tail"></span>
+          <span class="handle"></span>
+          <canvas class="lens" id="cmy-canvas" width="320" height="320"></canvas>
+        </div>
         <div class="result">
           <div class="name"><span class="dot" id="cmy-dot"></span><span id="cmy-name"></span></div>
           <div class="vals"><span id="cmy-vals"></span><br><span id="cmy-hex"></span></div>
         </div>
-        <p class="note">墨點疊得越多，吸收的光越多，顏色越暗；三色全滿理論上是黑色。</p>
+        <p class="note">The more ink dots overlap, the more light is absorbed and the darker the color. In theory, all three inks at full make black.</p>
       </div>
 
       <div class="card">
-        <h2>調整青、洋紅、黃、黑（K）的墨量</h2>
+        <h2>Adjust Cyan, Magenta, Yellow, and Black (K) Ink</h2>
         <div class="controls" id="cmy-controls"></div>
-        <div class="scale"><span></span><div><span>0%（沒墨）</span><span>100%（全滿）</span></div><span></span></div>
-        <div class="presets-title">常見組合（點一下套用）</div>
+        <div class="scale"><span></span><div><span>0% (no ink)</span><span>100% (full)</span></div><span></span></div>
+        <div class="presets-title">Common mixes (click to apply)</div>
         <div class="presets" id="cmy-presets"></div>
+        <div class="pk-result" id="cmy-result"></div>
+      </div>
+    </div>
+
+    <div class="explain">
+      <div>
+        <div class="swatches">
+          <div class="sw-big" id="cmy-cur"></div>
+          <div class="sw-big" id="cmy-comp"></div>
+        </div>
+        <div class="comp-label"><span>Current result</span><span>Complement</span></div>
+      </div>
+      <div>
+        <h3>Complement: <span id="cmy-comp-name"></span></h3>
+        <p>The complement is again found by subtracting each of R, G, and B from 255. When you <strong>layer</strong> a color with its complement as ink (subtractive mixing), almost all light gets absorbed, and the result is close to black.</p>
+        <div class="eq">
+          <span id="cmy-comp-vals"></span>
+          <span id="cmy-comp-hex"></span>
+        </div>
       </div>
     </div>
 
@@ -284,17 +364,18 @@
         <i style="background:#0ff"></i><i style="background:#f0f"></i><i style="background:#ff0"></i>
       </div>
       <div>
-        <h3>減法混色：墨水越加越暗</h3>
-        <p>印表機、顏料不會發光，而是<strong>吸收</strong>光。青、洋紅、黃三種墨水疊得越多，被吸走的光越多，顏色就越暗。</p>
+        <h3>Subtractive Mixing: More Ink Means Darker</h3>
+        <p>Printers and paints do not emit light. They <strong>absorb</strong> it. The more cyan, magenta, and yellow ink you layer, the more light gets absorbed and the darker the color becomes.</p>
         <div class="eq">
-          <span><b style="background:#0ff"></b>青 + <b style="background:#f0f"></b>洋紅 = <b style="background:#00f"></b>藍</span>
-          <span><b style="background:#f0f"></b>洋紅 + <b style="background:#ff0"></b>黃 = <b style="background:#f00"></b>紅</span>
-          <span><b style="background:#0ff"></b>青 + <b style="background:#ff0"></b>黃 = <b style="background:#0f0"></b>綠</span>
-          <span>三色全滿 = <b style="background:#000"></b>黑</span>
-          <span>沒有墨水 = <b style="background:#fff"></b>白紙</span>
+          <span><b style="background:#0ff"></b>Cyan + <b style="background:#f0f"></b>Magenta = <b style="background:#00f"></b>Blue</span>
+          <span><b style="background:#f0f"></b>Magenta + <b style="background:#ff0"></b>Yellow = <b style="background:#f00"></b>Red</span>
+          <span><b style="background:#0ff"></b>Cyan + <b style="background:#ff0"></b>Yellow = <b style="background:#0f0"></b>Green</span>
+          <span>All three at full = <b style="background:#000"></b>Black</span>
+          <span>No ink = <b style="background:#fff"></b>White paper</span>
         </div>
       </div>
     </div>
+
   </section>
 </main>
 
@@ -305,17 +386,17 @@ const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const hex = (r, g, b) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
 
-/* ---------- 顏色名稱 ---------- */
+/* ---------- Color names ---------- */
 function colorName(r, g, b) {
   r /= 255; g /= 255; b /= 255;
   const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
   const l = (max + min) / 2;
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  if (max < 0.1) return '黑色';
+  if (max < 0.1) return 'Black';
   if (s < 0.15 || d < 0.1) {
-    if (l > 0.93) return '白色';
-    if (l < 0.18) return '黑色';
-    return l > 0.65 ? '淺灰色' : l < 0.35 ? '深灰色' : '灰色';
+    if (l > 0.93) return 'White';
+    if (l < 0.18) return 'Black';
+    return l > 0.65 ? 'Light gray' : l < 0.35 ? 'Dark gray' : 'Gray';
   }
   let h;
   if (max === r) h = ((g - b) / d) % 6;
@@ -324,26 +405,27 @@ function colorName(r, g, b) {
   h = (h * 60 + 360) % 360;
 
   let n;
-  if (h < 15 || h >= 345) n = '紅';
-  else if (h < 40) n = l < 0.35 ? '咖啡' : '橘';
-  else if (h < 68) n = '黃';
-  else if (h < 90) n = '黃綠';
-  else if (h < 155) n = '綠';
-  else if (h < 195) n = '青';
-  else if (h < 255) n = '藍';
-  else if (h < 290) n = '紫';
-  else if (h < 330) n = '洋紅';
-  else n = '粉紅';
+  if (h < 15 || h >= 345) n = 'red';
+  else if (h < 40) n = l < 0.35 ? 'brown' : 'orange';
+  else if (h < 68) n = 'yellow';
+  else if (h < 90) n = 'yellow-green';
+  else if (h < 155) n = 'green';
+  else if (h < 195) n = 'cyan';
+  else if (h < 255) n = 'blue';
+  else if (h < 290) n = 'purple';
+  else if (h < 330) n = 'magenta';
+  else n = 'pink';
 
   let p = '';
-  if (n !== '咖啡') {
-    if (l < 0.3) p = '深';
-    else if (l > 0.78) p = '淺';
+  if (n !== 'brown') {
+    if (l < 0.3) p = 'Dark ';
+    else if (l > 0.78) p = 'Light ';
   }
-  return p + n + '色';
+  const word = p + n;
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-/* ---------- 滑桿產生器 ---------- */
+/* ---------- Slider builder ---------- */
 function buildControls(container, channels, max, onChange) {
   const inputs = {};
   channels.forEach(ch => {
@@ -352,7 +434,7 @@ function buildControls(container, channels, max, onChange) {
     row.innerHTML =
       `<label class="ch" style="color:${ch.color}" for="${ch.id}-range">${ch.key}</label>` +
       `<input type="range" id="${ch.id}-range" min="0" max="${max}" step="1" style="--thumb:${ch.color};background:${ch.track}" aria-label="${ch.label}">` +
-      `<input type="number" id="${ch.id}-num" min="0" max="${max}" step="1" aria-label="${ch.label} 數值">`;
+      `<input type="number" id="${ch.id}-num" min="0" max="${max}" step="1" aria-label="${ch.label} value">`;
     container.appendChild(row);
     const range = row.querySelector('input[type=range]');
     const num = row.querySelector('input[type=number]');
@@ -368,34 +450,186 @@ function buildControls(container, channels, max, onChange) {
   return inputs;
 }
 
-/* ---------- 三圓色塊選單 ----------
-   kind: 'add' = RGB（黑底、螢幕發光）；'sub' = CMY（白底、墨水吸收）
-   圖示上的每個色塊都是可點選區域：
-     區域代碼 = 被包住的圓圈位元（bit0 左上、bit1 右上、bit2 下方），0 = 圓外的底色
-     'dark' / 'light' = 右側兩個灰色條 */
+/* ---------- Three-circle color picker ----------
+   kind: 'add' = RGB (black background, screen light); 'sub' = CMY (white background, ink absorption)
+   Each color block in the diagram is a clickable region:
+     region code = which circles contain the point (bit0 top-left, bit1 top-right, bit2 bottom), 0 = background outside the circles
+     'dark' / 'light' = the two gray bars on the right */
 const VW = 275, VH = 203;
 const VCIRC = [
   { cx: 82,  cy: 75,  r: 61 },
   { cx: 138, cy: 75,  r: 61 },
   { cx: 110, cy: 128, r: 61 },
 ];
+// Three small squares on the right (top to bottom: dark gray, light gray, black); x/y are top-left corner, s is side length
 const VBAR = {
-  dark:  { x: 215, fill: '#646464' },
-  light: { x: 245, fill: '#aaaaaa' },
-  k:     { x: 275, fill: '#000000' },
+  dark:  { x: 232, y: 46,  s: 30, fill: '#646464' },
+  light: { x: 232, y: 86,  s: 30, fill: '#aaaaaa' },
+  k:     { x: 232, y: 126, s: 30, fill: '#000000' },
 };
 
-function buildVenn(container, kind, picks, apply) {
+/* ---------- Multiple palettes (up to 4): each palette picks its own color; results are added (light) or ink amounts are added (ink) ---------- */
+function buildPickerGroup(group, resultEl, kind, picks, onCombine) {
+  const MAX = 4;
   const isAdd = kind === 'add';
-  const id = 'venn-' + kind;
+  const items = [];
+  const plusBtn = document.createElement('button');
+  plusBtn.type = 'button';
+  plusBtn.className = 'pk-plus';
+  plusBtn.textContent = '+';
+  plusBtn.setAttribute('aria-label', 'Add palette');
+  plusBtn.addEventListener('click', () => { if (items.length < MAX) addItem(); });
+
+  function addItem() {
+    const el = document.createElement('div');
+    el.className = 'pk-item';
+    el.dataset.n = items.length + 1;
+    const row = document.createElement('div');
+    row.className = 'pk-row';
+    const host = document.createElement('div');
+    host.className = 'pk-host';
+    const name = document.createElement('div');
+    name.className = 'pk-name';
+    row.appendChild(host);
+    el.appendChild(row);
+    el.appendChild(name);
+    const it = { el, name, v: null, sl: null, box: null, dot: null };
+    const sliderBox = document.createElement('div');
+    sliderBox.className = 'pk-sl';
+    sliderBox.style.display = 'none';
+    const dot = document.createElement('span');
+    dot.className = 'pk-dot';
+    const rowsWrap = document.createElement('div');
+    rowsWrap.className = 'pk-srows';
+    sliderBox.appendChild(dot);
+    sliderBox.appendChild(rowsWrap);
+    const chans = isAdd ? ['R', 'G', 'B'] : ['C', 'M', 'Y', 'K'];
+    const cap = isAdd ? 255 : 100;
+    it.sl = chans.map((ch, i) => {
+      const row = document.createElement('label');
+      row.className = 'pk-srow';
+      row.innerHTML = `<span>${ch}</span><input type="range" min="0" max="${cap}" step="1"><span class="pk-num" style="min-width:3em;text-align:right;font:600 .85rem Consolas,monospace">0</span>`;
+      const inp = row.querySelector('input');
+      inp.addEventListener('input', () => { it.v[i] = +inp.value; recompute(); });
+      rowsWrap.appendChild(row);
+      return inp;
+    });
+    el.appendChild(sliderBox);
+    it.box = sliderBox;
+    it.dot = dot;
+    buildVenn(host, kind, picks, p => {
+      it.v = [p.v[0] || 0, p.v[1] || 0, p.v[2] || 0, p.v[3] || 0];
+      it.sl.forEach((inp, i) => { inp.value = it.v[i]; });
+      it.box.style.display = '';
+      recompute();
+    });
+    if (items.length === 0) {
+      row.appendChild(plusBtn);
+    } else {
+      const spacer = document.createElement('span');
+      spacer.className = 'pk-spacer';
+      row.appendChild(spacer);
+      const minus = document.createElement('button');
+      minus.type = 'button';
+      minus.className = 'pk-minus';
+      minus.textContent = '−';
+      minus.setAttribute('aria-label', 'Remove this palette');
+      minus.addEventListener('click', () => removeItem(it));
+      el.insertBefore(minus, row);
+    }
+    items.push(it);
+    group.appendChild(el);
+    updateUI();
+    recompute();
+  }
+
+  function removeItem(it) {
+    const i = items.indexOf(it);
+    if (i <= 0) return;
+    items.splice(i, 1);
+    it.el.remove();
+    items.forEach((x, j) => { x.el.dataset.n = j + 1; });
+    updateUI();
+    recompute();
+  }
+
+  function updateUI() {
+    plusBtn.disabled = items.length >= MAX;
+  }
+
+  // Convert one palette's values to a screen color (RGB used directly; CMY converted from ink amounts)
+  function rgbOf(v) {
+    if (isAdd) return [v[0], v[1], v[2]];
+    const kf = 1 - v[3] / 100;
+    return [255 * (1 - v[0] / 100) * kf, 255 * (1 - v[1] / 100) * kf, 255 * (1 - v[2] / 100) * kf];
+  }
+  function rgbCss(v) { return 'rgb(' + rgbOf(v).map(Math.round).join(',') + ')'; }
+  function nameOf(it) {
+    if (!isAdd && it.v.every(x => x === 0)) return 'White paper';
+    const [r, g, b] = rgbOf(it.v);
+    return colorName(r, g, b);
+  }
+
+  function recompute() {
+    const chosen = items.filter(it => it.v);
+    chosen.forEach(it => {
+      it.name.textContent = '';
+      it.dot.style.background = rgbCss(it.v);
+      it.sl.forEach((inp, i) => {
+        inp.parentElement.querySelector('.pk-num').textContent = it.v[i];
+      });
+    });
+    items.filter(it => !it.v).forEach(it => { it.name.textContent = ''; });
+    if (!chosen.length) { resultEl.innerHTML = ''; return; }
+    const sum = [0, 0, 0, 0];
+    chosen.forEach(it => it.v.forEach((x, i) => { sum[i] += x; }));
+    if (isAdd) {
+      // RGB additive mixing: light adds up; if any channel exceeds 255, the whole result is scaled down proportionally (a display model, not a measurement)
+      const peak = Math.max(sum[0], sum[1], sum[2]);
+      if (peak > 255) {
+        const k = 255 / peak;
+        for (let i = 0; i < 3; i++) sum[i] *= k;
+      }
+    } else {
+      // CMY subtractive mixing: with n colors chosen, each takes 1/n (2 colors 1:1, 3 colors 1:1:1, and so on)
+      for (let i = 0; i < 4; i++) sum[i] = sum[i] / chosen.length;
+    }
+    let r, g, b, desc;
+    if (isAdd) {
+      [r, g, b] = sum;
+      desc = `R = ${Math.round(r)}   G = ${Math.round(g)}   B = ${Math.round(b)}`;
+      onCombine(sum.slice(0, 3));
+    } else {
+      const [c, m, y, k] = sum;
+      const kf = 1 - k / 100;
+      r = 255 * (1 - c / 100) * kf;
+      g = 255 * (1 - m / 100) * kf;
+      b = 255 * (1 - y / 100) * kf;
+      desc = `C = ${Math.round(c)}%   M = ${Math.round(m)}%   Y = ${Math.round(y)}%   K = ${Math.round(k)}%`;
+      onCombine(sum);
+    }
+    const col = `rgb(${r},${g},${b})`;
+    const name = (!isAdd && sum.every(v => v === 0)) ? 'White paper (no ink)' : colorName(r, g, b);
+    resultEl.innerHTML =
+      `<div class="pk-sum">${chosen.map(it => `<span class="sw" style="background:${rgbCss(it.v)}"></span>`).join(' + ')} = <span class="sw" style="background:${col}"></span></div>` +
+      `<div class="vals">${desc}</div>`;
+  }
+
+  addItem();
+}
+
+let PK_N = 0;
+function buildVenn(container, kind, picks, onPick) {
+  const isAdd = kind === 'add';
+  const id = 'venn-' + kind + '-' + (++PK_N);
   const hasK = kind === 'sub';
-  const W = hasK ? 305 : 275;
+  const W = 275;
   const fills = isAdd ? ['#f00', '#0f0', '#00f'] : ['#0ff', '#f0f', '#ff0'];
   const blend = isAdd ? 'screen' : 'multiply';
   const boxFill = isAdd ? '#000' : '#fff';
 
-  // 遮罩：in<i> = 只在圓 i 內可見；out<i> = 只在圓 i 外可見
-  // 圓角濾鏡：先模糊再二值化，框線的尖角會變圓
+  // Masks: in<i> = visible only inside circle i; out<i> = visible only outside circle i
+  // Rounded-corner filter: blur first, then threshold, so sharp corners on the outlines become round
   let defs = `<filter id="${id}-round" x="-10%" y="-10%" width="120%" height="120%">` +
     `<feGaussianBlur stdDeviation="2"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>`;
   VCIRC.forEach((c, i) => {
@@ -407,10 +641,8 @@ function buildVenn(container, kind, picks, apply) {
 
   const circles = VCIRC.map((c, i) =>
     `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="${fills[i]}" style="mix-blend-mode:${blend}"/>`).join('');
-  const bars =
-    `<rect x="${VBAR.dark.x}" y="0" width="30" height="${VH}" fill="${VBAR.dark.fill}"/>` +
-    `<rect x="${VBAR.light.x}" y="0" width="30" height="${VH}" fill="${VBAR.light.fill}"/>` +
-    (hasK ? `<rect x="${VBAR.k.x}" y="0" width="30" height="${VH}" fill="${VBAR.k.fill}"/>` : '');
+  const sq = key => `<rect x="${VBAR[key].x}" y="${VBAR[key].y}" width="${VBAR[key].s}" height="${VBAR[key].s}" fill="${VBAR[key].fill}"/>`;
+  const bars = sq('dark') + sq('light') + (hasK ? sq('k') : '');
 
   container.innerHTML =
     `<div class="venn-pick">` +
@@ -434,7 +666,7 @@ function buildVenn(container, kind, picks, apply) {
 
   const byKey = k => picks.find(p => p.key === k);
 
-  // 把游標位置換算成 viewBox 座標
+  // Convert the cursor position to viewBox coordinates
   function toVB(e) {
     const rect = svg.getBoundingClientRect();
     return {
@@ -446,17 +678,18 @@ function buildVenn(container, kind, picks, apply) {
   }
 
   function regionAt(x, y) {
-    if (hasK && x >= VBAR.k.x && x <= W) return 'k';
-    if (x >= VBAR.light.x && x < VBAR.k.x) return 'light';
-    if (x >= VBAR.dark.x && x < VBAR.light.x) return 'dark';
+    for (const key of hasK ? ['dark', 'light', 'k'] : ['dark', 'light']) {
+      const b = VBAR[key];
+      if (x >= b.x && x <= b.x + b.s && y >= b.y && y <= b.y + b.s) return key;
+    }
     if (x > 215) return null;
     let m = 0;
     VCIRC.forEach((c, i) => { if ((x - c.cx) ** 2 + (y - c.cy) ** 2 <= c.r * c.r) m |= 1 << i; });
     return m;
   }
 
-  // 高亮標記：整個區域的邊界都畫出來（每個圓的描邊，只保留落在其他圓的條件內的部分）
-  // 框線顏色：同色系的對應色（黃→橘、黑白→灰、綠→深綠、紅→很紅），沒列到的用互補色
+  // Highlight: draw the whole boundary of the region (each circle's outline, keeping only the parts inside the conditions of the other circles)
+  // Outline color: a matching shade of the same hue (yellow→orange, black/white→gray, green→dark green, red→brighter red); otherwise the complement
   const HL = {
     '#f00': '#ff1a1a', '#0f0': '#0a6b2a', '#00f': '#2a4dff',
     '#ff0': '#ff8c00', '#0ff': '#00a3a3', '#f0f': '#a0009f',
@@ -467,28 +700,28 @@ function buildVenn(container, kind, picks, apply) {
   function highlightMarkup(k, col) {
     const stroke = HL[col.toLowerCase()] || complement(col);
     if (typeof k === 'string') {
-      const x = VBAR[k].x + 2.5;
-      return `<rect x="${x}" y="2.5" width="25" height="${VH - 5}" fill="none" stroke="${stroke}" stroke-width="5"/>`;
+      const b = VBAR[k];
+      return `<rect x="${b.x + 2.5}" y="${b.y + 2.5}" width="${b.s - 5}" height="${b.s - 5}" fill="none" stroke="${stroke}" stroke-width="5"/>`;
     }
     const memb = VCIRC.map((_, i) => (k >> i) & 1);
     const maskFor = j => (memb[j] ? `${id}-in${j}` : `${id}-out${j}`);
     const all = VCIRC.map((_, j) => j);
     const wrap = (el, list) => list.reduce((acc, j) => `<g mask="url(#${maskFor(j)})">${acc}</g>`, el);
 
-    // 區域填色
+    // Region fill (none; the outline alone is shown)
     const fill = '';
-    // 各圓的描邊：只保留落在「其他圓的條件」內的部分，就會正好是區域邊界
+    // Outline of each circle: keep only the parts inside the other circles' conditions, which forms exactly the region boundary
     const strokes = VCIRC.map((c, i) =>
       wrap(`<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="none" stroke="${stroke}" stroke-width="5"/>`,
         all.filter(j => j !== i))).join('');
-    // 區域 0（底色）還要描上黑底的外框
+    // Region 0 (background) also gets an outline around the black frame
     const edge = k === 0
       ? wrap(`<rect x="0" y="0" width="215" height="${VH}" fill="none" stroke="${stroke}" stroke-width="5"/>`, all)
       : '';
     return fill + strokes + edge;
   }
 
-  // 互補色：每個通道取 255 減去原值（黑 → 白、白 → 黑）
+  // Complement: subtract each channel from 255 (black → white, white → black)
   function complement(col) {
     let h = col.replace('#', '');
     if (h.length === 3) h = h.split('').map(c => c + c).join('');
@@ -528,7 +761,7 @@ function buildVenn(container, kind, picks, apply) {
     const p = toVB(e);
     const k = regionAt(p.x, p.y);
     const pick = k === null ? null : byKey(k);
-    if (pick) apply(pick.v);
+    if (pick) onPick(pick);
   });
 }
 
@@ -549,9 +782,9 @@ function schedule(fn) {
 
 /* ======================= RGB ======================= */
 const rgbCh = [
-  { key: 'R', id: 'r', label: '紅', color: '#e53935', track: 'linear-gradient(90deg, #000, #f00)' },
-  { key: 'G', id: 'g', label: '綠', color: '#43a047', track: 'linear-gradient(90deg, #000, #0f0)' },
-  { key: 'B', id: 'b', label: '藍', color: '#1e63e5', track: 'linear-gradient(90deg, #000, #00f)' },
+  { key: 'R', id: 'r', label: 'Red', color: '#e53935', track: 'linear-gradient(90deg, #000, #f00)' },
+  { key: 'G', id: 'g', label: 'Green', color: '#43a047', track: 'linear-gradient(90deg, #000, #0f0)' },
+  { key: 'B', id: 'b', label: 'Blue', color: '#1e63e5', track: 'linear-gradient(90deg, #000, #00f)' },
 ];
 const rgbIn = buildControls($('rgb-controls'), rgbCh, 255, () => schedule(renderRGB));
 const rgbCanvas = setupCanvas($('rgb-canvas'));
@@ -574,28 +807,34 @@ function drawSubpixels(target, r, g, b) {
   const vals = [r / 255, g / 255, b / 255];
   const base = ['#2a0d0d', '#0d2a12', '#0d1430'];
   const lit = ['255,45,45', '45,230,70', '50,110,255'];
-  // 第一遍：先畫所有沒亮的底色
-  for (let y = -cell / 2; y < h; y += cell) {
-    for (let x = -cell / 2; x < w; x += cell) {
-      for (let i = 0; i < 3; i++) {
-        ctx.fillStyle = base[i];
-        ctx.fillRect(x + i * bw - 0.3, y - 0.3, bw + 0.6, bh + 0.6);
-      }
-    }
+  // Every row is identical, so draw vertical stripes across the whole picture (R, G, B repeating), with no horizontal seams
+  const sw = cell / 3;
+  const count = Math.ceil(w / sw) + 1;
+  // Pass 1: draw all the unlit background stripes
+  for (let j = 0; j < count; j++) {
+    ctx.fillStyle = base[j % 3];
+    ctx.fillRect(j * sw - 0.3, -0.3, sw + 0.6, h + 0.6);
   }
-  // 第二遍：亮的部分蓋在底色上，避免底色切到相鄰的亮色
-  for (let y = -cell / 2; y < h; y += cell) {
-    for (let x = -cell / 2; x < w; x += cell) {
-      for (let i = 0; i < 3; i++) {
-        const bx = x + i * bw, by = y;
-        if (vals[i] > 0) {
-          ctx.fillStyle = `rgba(${lit[i]},${0.15 + 0.85 * vals[i]})`;
-          ctx.fillRect(bx - 0.3, by - 0.3, bw + 0.6, bh + 0.6);
-        }
-      }
+  // Pass 2: draw the lit parts on top of the background
+  for (let j = 0; j < count; j++) {
+    const i = j % 3;
+    if (vals[i] > 0) {
+      ctx.fillStyle = `rgba(${lit[i]},${0.15 + 0.85 * vals[i]})`;
+      ctx.fillRect(j * sw - 0.3, -0.3, sw + 0.6, h + 0.6);
     }
   }
   ctx.restore();
+}
+
+/* Complement area: each channel is 255 minus the current value; shows the current result and its complement */
+function renderComp(prefix, r, g, b) {
+  const R = Math.round(r), G = Math.round(g), B = Math.round(b);
+  const cr = 255 - R, cg = 255 - G, cb = 255 - B;
+  $(prefix + '-cur').style.background = `rgb(${R},${G},${B})`;
+  $(prefix + '-comp').style.background = `rgb(${cr},${cg},${cb})`;
+  $(prefix + '-comp-name').textContent = colorName(cr, cg, cb);
+  $(prefix + '-comp-vals').innerHTML = `<span>R = ${cr}</span><span>G = ${cg}</span><span>B = ${cb}</span>`;
+  $(prefix + '-comp-hex').textContent = `HEX = ${hex(cr, cg, cb)}`;
 }
 
 function renderRGB() {
@@ -609,30 +848,34 @@ function renderRGB() {
   $('rgb-hex').textContent = `HEX = ${h}`;
   drawSubpixels(rgbCanvas, r, g, b);
   drawSubpixels(rgbMid, r, g, b);
+  renderComp('rgb', r, g, b);
 }
 
-buildVenn($('rgb-presets'), 'add', [
-  { key: 0, label: '黑', v: [0, 0, 0], col: '#000' },
-  { key: 1, label: '紅', v: [255, 0, 0], col: '#f00' },
-  { key: 2, label: '綠', v: [0, 255, 0], col: '#0f0' },
-  { key: 4, label: '藍', v: [0, 0, 255], col: '#00f' },
-  { key: 3, label: '黃', v: [255, 255, 0], col: '#ff0' },
-  { key: 6, label: '青', v: [0, 255, 255], col: '#0ff' },
-  { key: 5, label: '洋紅', v: [255, 0, 255], col: '#f0f' },
-  { key: 7, label: '白', v: [255, 255, 255], col: '#fff' },
-  { key: 'dark', label: '深灰', v: [100, 100, 100], col: '#646464' },
-  { key: 'light', label: '淺灰', v: [170, 170, 170], col: '#aaaaaa' },
+buildPickerGroup($('rgb-presets'), $('rgb-result'), 'add', [
+  { key: 0, label: 'Black', v: [0, 0, 0], col: '#000' },
+  { key: 1, label: 'Red', v: [255, 0, 0], col: '#f00' },
+  { key: 2, label: 'Green', v: [0, 255, 0], col: '#0f0' },
+  { key: 4, label: 'Blue', v: [0, 0, 255], col: '#00f' },
+  { key: 3, label: 'Yellow', v: [255, 255, 0], col: '#ff0' },
+  { key: 6, label: 'Cyan', v: [0, 255, 255], col: '#0ff' },
+  { key: 5, label: 'Magenta', v: [255, 0, 255], col: '#f0f' },
+  { key: 7, label: 'White', v: [255, 255, 255], col: '#fff' },
+  { key: 'dark', label: 'Dark gray', v: [100, 100, 100], col: '#646464' },
+  { key: 'light', label: 'Light gray', v: [170, 170, 170], col: '#aaaaaa' },
 ], setRGB);
 
 /* ======================= CMY ======================= */
 const cmyCh = [
-  { key: 'C', id: 'c', label: '青', color: '#00a6c8', track: 'linear-gradient(90deg, #fff, #0ff)' },
-  { key: 'M', id: 'm', label: '洋紅', color: '#d81b8c', track: 'linear-gradient(90deg, #fff, #f0f)' },
-  { key: 'Y', id: 'y', label: '黃', color: '#d4b000', track: 'linear-gradient(90deg, #fff, #ff0)' },
+  { key: 'C', id: 'c', label: 'Cyan', color: '#00a6c8', track: 'linear-gradient(90deg, #fff, #0ff)' },
+  { key: 'M', id: 'm', label: 'Magenta', color: '#d81b8c', track: 'linear-gradient(90deg, #fff, #f0f)' },
+  { key: 'Y', id: 'y', label: 'Yellow', color: '#d4b000', track: 'linear-gradient(90deg, #fff, #ff0)' },
   { key: 'K', id: 'k', label: 'K', color: '#333333', track: 'linear-gradient(90deg, #fff, #000)' },
 ];
 const cmyIn = buildControls($('cmy-controls'), cmyCh, 100, () => schedule(renderCMY));
 const cmyCanvas = setupCanvas($('cmy-canvas'));
+cmyCanvas.round = true;
+cmyCanvas.spacing = 18;
+const cmyMid = { ...setupCanvas($('cmy-canvas-mid'), 300, 260), round: false, spacing: 7 };
 
 function setCMY([c, m, y, k = 0]) {
   [['C', c], ['M', m], ['Y', y], ['K', k]].forEach(([key, v]) => { cmyIn[key].range.value = v; cmyIn[key].num.value = v; });
@@ -680,7 +923,7 @@ function renderCMY() {
   const r = 255 * (1 - c / 100) * kf, g = 255 * (1 - m / 100) * kf, b = 255 * (1 - y / 100) * kf;
   const col = `rgb(${r},${g},${b})`, h = hex(r, g, b);
   const blank = (c + m + y + k === 0);
-  const name = blank ? '白紙（沒有墨水）' : colorName(r, g, b);
+  const name = blank ? 'White paper (no ink)' : colorName(r, g, b);
   $('cmy-print').style.backgroundColor = col;
   $('cmy-print').style.boxShadow = blank ? 'inset 0 0 0 1.5px #ddd' : 'none';
   $('cmy-label').textContent = name;
@@ -688,24 +931,62 @@ function renderCMY() {
   $('cmy-name').textContent = name;
   $('cmy-vals').innerHTML = `<span>C = ${c}%</span><span>M = ${m}%</span><span>Y = ${y}%</span><span>K = ${k}%</span>`;
   $('cmy-hex').textContent = `HEX = ${h}`;
-  drawHalftone(c / 100, m / 100, y / 100, k / 100);
+  drawHalftoneT(cmyCanvas, c / 100, m / 100, y / 100, k / 100);
+  drawHalftoneT(cmyMid, c / 100, m / 100, y / 100, k / 100);
+  renderComp('cmy', r, g, b);
 }
 
-buildVenn($('cmy-presets'), 'sub', [
-  { key: 0, label: '白紙', v: [0, 0, 0], col: '#fff' },
-  { key: 1, label: '青', v: [100, 0, 0], col: '#0ff' },
-  { key: 2, label: '洋紅', v: [0, 100, 0], col: '#f0f' },
-  { key: 4, label: '黃', v: [0, 0, 100], col: '#ff0' },
-  { key: 3, label: '藍', v: [100, 100, 0], col: '#00f' },
-  { key: 5, label: '綠', v: [100, 0, 100], col: '#0f0' },
-  { key: 6, label: '紅', v: [0, 100, 100], col: '#f00' },
-  { key: 7, label: '黑（三色全滿）', v: [100, 100, 100], col: '#000' },
-  { key: 'dark', label: '深灰', v: [65, 65, 65], col: '#595959' },
-  { key: 'light', label: '淺灰', v: [35, 35, 35], col: '#a6a6a6' },
-  { key: 'k', label: 'K 黑墨', v: [0, 0, 0, 100], col: '#000' },
+/* Halftone: when target.round is true, only draw the circular area (magnifier); otherwise fill the whole square. target.spacing is the dot spacing */
+function drawHalftoneT(target, c, m, y, k) {
+  const { ctx, w, h, round, spacing } = target;
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+  if (round) { ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2); ctx.clip(); }
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'multiply';
+  const inks = [
+    { v: c, color: '#00ffff', angle: 15 },
+    { v: m, color: '#ff00ff', angle: 75 },
+    { v: y, color: '#ffff00', angle: 0 },
+    { v: k, color: '#000000', angle: 45 },
+  ];
+  const cx = w / 2, cy = h / 2;
+  const n = Math.ceil(Math.max(w, h) / spacing) + 2;
+  inks.forEach(ink => {
+    if (ink.v <= 0) return;
+    const rad = spacing * 0.72 * Math.sqrt(ink.v);
+    const a = ink.angle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    ctx.fillStyle = ink.color;
+    ctx.beginPath();
+    for (let i = -n; i <= n; i++) {
+      for (let j = -n; j <= n; j++) {
+        const x = cx + (i * ca - j * sa) * spacing;
+        const yy = cy + (i * sa + j * ca) * spacing;
+        if (x < -rad || x > w + rad || yy < -rad || yy > h + rad) continue;
+        ctx.moveTo(x + rad, yy);
+        ctx.arc(x, yy, rad, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+buildPickerGroup($('cmy-presets'), $('cmy-result'), 'sub', [
+  { key: 0, label: 'White paper', v: [0, 0, 0], col: '#fff' },
+  { key: 1, label: 'Cyan', v: [100, 0, 0], col: '#0ff' },
+  { key: 2, label: 'Magenta', v: [0, 100, 0], col: '#f0f' },
+  { key: 4, label: 'Yellow', v: [0, 0, 100], col: '#ff0' },
+  { key: 3, label: 'Blue', v: [100, 100, 0], col: '#00f' },
+  { key: 5, label: 'Green', v: [100, 0, 100], col: '#0f0' },
+  { key: 6, label: 'Red', v: [0, 100, 100], col: '#f00' },
+  { key: 7, label: 'Black (all three inks full)', v: [100, 100, 100], col: '#000' },
+  { key: 'dark', label: 'Dark gray', v: [65, 65, 65], col: '#595959' },
+  { key: 'light', label: 'Light gray', v: [35, 35, 35], col: '#a6a6a6' },
+  { key: 'k', label: 'K black ink', v: [0, 0, 0, 100], col: '#000' },
 ], setCMY);
 
-/* ---------- 分頁 ---------- */
+/* ---------- Tabs ---------- */
 const tabs = { rgb: $('tab-rgb'), cmy: $('tab-cmy') };
 function show(which) {
   Object.entries(tabs).forEach(([k, t]) => {
